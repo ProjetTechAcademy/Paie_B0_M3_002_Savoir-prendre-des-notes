@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B0_M3_002_Savoir prendre des notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bleu-nuit: #0F172A;
+            --bleu-fonce: #1E293B;
+            --bleu-moyen: #334155;
+            --bleu-clair: #3b82f6;
+            --orange: #f97316;
+            --jaune: #eab308;
+            --rouge: #ef4444;
+            --creme: #F3EFEA;
+            --ecru: #E2E8F0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bleu-nuit);
+            color: var(--ecru);
+        }
+        .infographic-card {
+            background-color: var(--bleu-fonce);
+            border: 1px solid var(--bleu-moyen);
+            border-radius: 1.5rem;
+            transition: all 0.3s ease-in-out;
+        }
+        .infographic-header {
+            cursor: pointer;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 1.5rem;
+        }
+        .infographic-header:hover {
+            background-color: var(--bleu-moyen);
+        }
+        .infographic-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+            padding: 0 1.5rem;
+        }
+        .infographic-content.open {
+           padding-bottom: 1.5rem;
+        }
+        .icon {
+            transition: transform 0.3s ease-in-out;
+        }
+        .icon.open {
+            transform: rotate(180deg);
+        }
+        .rule-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        .rule-box {
+            background-color: var(--bleu-nuit);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid;
+        }
+        .border-blue { border-color: var(--bleu-clair); }
+        .text-blue { color: var(--bleu-clair); }
+        .border-orange { border-color: var(--orange); }
+        .text-orange { color: var(--orange); }
+        .border-yellow { border-color: var(--jaune); }
+        .text-yellow { color: var(--jaune); }
+        .formula {
+            font-family: monospace;
+            background-color: var(--bleu-moyen);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.9em;
+            color: var(--creme);
+        }
+        .interactive-tab {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            background-color: var(--bleu-moyen);
+            color: #cbd5e1;
+            border: 1px solid var(--bleu-moyen);
+        }
+        .interactive-tab:hover {
+            background-color: #475569;
+        }
+        .interactive-tab.active {
+            color: white;
+            border-color: currentColor;
+        }
+        .tab-panel {
+            display: none;
+            margin-top: 1.5rem;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .tab-panel.active {
+            display: block;
+        }
+        .quiz-question {
+            background-color: var(--bleu-nuit);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .quiz-options label {
+            display: block;
+            background-color: var(--bleu-fonce);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .quiz-options label:hover {
+            border-color: #475569;
+        }
+        .quiz-feedback {
+            margin-top: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: none;
+        }
+        .feedback-correct { background-color: #22c55e20; color: #22c55e; display: block; }
+        .feedback-incorrect { background-color: #ef444420; color: #ef4444; display: block; }
+        
+        .action-button {
+            color: white;
+            font-weight: bold;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        textarea.atelier-input {
+             width: 100%;
+             min-height: 120px;
+             background-color: var(--bleu-moyen);
+             border: 1px solid #475569;
+             border-radius: 0.5rem;
+             padding: 0.75rem;
+             color: var(--creme);
+        }
+        .cornell-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            grid-template-rows: auto 1fr auto;
+            gap: 1rem;
+            height: 400px;
+        }
+        .cornell-header { grid-column: 1 / 3; }
+        .cornell-cues { grid-column: 1 / 2; grid-row: 2 / 3; }
+        .cornell-notes { grid-column: 2 / 3; grid-row: 2 / 3; }
+        .cornell-summary { grid-column: 1 / 3; grid-row: 3 / 4; }
+        .cornell-section { background-color: var(--bleu-nuit); padding: 0.75rem; border-radius: 0.5rem; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-white">Savoir prendre des notes : de la technique à la maîtrise</h1>
+            <p class="text-lg text-slate-400 mt-2">Votre guide interactif pour une prise de notes efficace et intelligente</p>
+        </header>
+
+        <div class="space-y-6">
+
+            <!-- Section 1: Pourquoi et comment se préparer -->
+            <div class="infographic-card">
+                <div class="infographic-header" onclick="toggleSection(this)">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">🚀</div>
+                        <h2 class="text-xl font-semibold text-blue-400">Phase 1 : La Préparation Stratégique</h2>
+                    </div>
+                    <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div class="infographic-content">
+                    <div class="mt-4 space-x-2">
+                        <button class="interactive-tab active" style="background-color: var(--bleu-clair); border-color: var(--bleu-clair);" onclick="showPanel(event, 'prep-pourquoi')">Pourquoi noter ?</button>
+                        <button class="interactive-tab" onclick="showPanel(event, 'prep-comment')">Comment se préparer ?</button>
+                        <button class="interactive-tab" onclick="showPanel(event, 'prep-quiz')">Testez vos bases</button>
+                    </div>
+
+                    <div id="prep-pourquoi" class="tab-panel active">
+                        <div class="rule-box border-blue">
+                            <h3 class="rule-title text-blue-300">Au-delà de la mémoire : Les vrais objectifs</h3>
+                            <ul class="list-disc list-inside text-slate-300 space-y-2">
+                                <li><strong>Ancrer l'information :</strong> L'acte d'écrire force votre cerveau à traiter et à reformuler, améliorant la mémorisation de 75%.</li>
+                                <li><strong>Structurer la pensée :</strong> Mettre de l'ordre dans le flux d'informations pour en dégager la logique, les liens et les priorités.</li>
+                                <li><strong>Créer un support fiable :</strong> Produire un document de référence pour vos actions futures, vos révisions ou vos comptes rendus.</li>
+                                <li><strong>Libérer son esprit :</strong> En notant, vous déchargez votre mémoire de travail, ce qui vous permet de vous concentrer sur l'écoute active et la réflexion.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="prep-comment" class="tab-panel">
+                        <div class="rule-box border-blue">
+                             <h3 class="rule-title text-blue-300">Votre "Kit" de prise de notes</h3>
+                             <p class="text-slate-300">Une bonne prise de notes commence avant même le premier mot.</p>
+                             <ul class="list-disc list-inside text-slate-300 space-y-2 mt-2">
+                                <li><strong>Le bon matériel :</strong> Choisissez votre outil (carnet, feuilles, tablette...). L'important est d'être à l'aise. Pensez aux couleurs pour hiérarchiser.</li>
+                                <li><strong>Contextualisez :</strong> Avant la réunion/le cours, notez la date, le sujet, les participants. Quels sont les objectifs ? Qu'est-ce que JE cherche à obtenir ?</li>
+                                <li><strong>Structurez votre page :</strong> N'écrivez pas sur une page blanche. Préparez des sections, des colonnes (ex: Méthode Cornell) pour organiser les infos en temps réel.</li>
+                             </ul>
+                        </div>
+                    </div>
+                    
+                    <div id="prep-quiz" class="tab-panel">
+                         <div class="quiz-question">
+                            <p>1. Le but principal de la prise de notes est de...</p>
+                            <div class="quiz-options">
+                                <label><input type="radio" name="q1-prep" value="a"> Tout retranscrire mot pour mot.</label>
+                                <label><input type="radio" name="q1-prep" value="b"> Sélectionner, hiérarchiser et structurer l'information importante.</label>
+                            </div><div class="quiz-feedback"></div>
+                        </div>
+                        <div class="quiz-question">
+                            <p>2. Laquelle de ces actions est la plus importante AVANT de commencer à noter ?</p>
+                            <div class="quiz-options">
+                                <label><input type="radio" name="q2-prep" value="a"> Avoir plusieurs stylos de couleurs différentes.</label>
+                                <label><input type="radio" name="q2-prep" value="b"> Définir l'objectif et structurer sa feuille.</label>
+                            </div><div class="quiz-feedback"></div>
+                        </div>
+                        <button class="action-button bg-blue-500 hover:bg-blue-400" onclick="checkQuiz(this, [{'name': 'q1-prep', 'answer': 'b'},{'name': 'q2-prep', 'answer': 'b'}])">Vérifier</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Section 2: Les Techniques -->
+            <div class="infographic-card">
+                <div class="infographic-header" onclick="toggleSection(this)">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">✍️</div>
+                        <h2 class="text-xl font-semibold text-orange-400">Phase 2 : Les Techniques en Action</h2>
+                    </div>
+                    <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div class="infographic-content">
+                     <div class="mt-4 space-x-2">
+                        <button class="interactive-tab active" style="background-color: var(--orange); border-color: var(--orange);" onclick="showPanel(event, 'tech-rapide')">Gagner en Rapidité</button>
+                        <button class="interactive-tab" onclick="showPanel(event, 'tech-methodes')">Méthodes Structurées</button>
+                        <button class="interactive-tab" onclick="showPanel(event, 'tech-atelier')">Atelier de Synthèse</button>
+                    </div>
+                    
+                    <div id="tech-rapide" class="tab-panel active">
+                        <p class="text-slate-300">Votre stylo doit aller aussi vite que la pensée. Voici comment.</p>
+                        <div class="rule-box border-orange">
+                            <h3 class="rule-title text-orange-300">Abréviations & Symboles</h3>
+                            <p class="text-slate-300">Créez votre propre dictionnaire !</p>
+                            <ul class="list-disc list-inside text-slate-300 mt-2">
+                                <li><strong>Abréviations courantes :</strong> bcp (beaucoup), tjs (toujours), cad (c'est-à-dire), pb (problème)...</li>
+                                <li><strong>Suppression des voyelles :</strong> dvlpmt (développement), mktg (marketing).</li>
+                                <li><strong>Symboles logiques :</strong> → (conséquence), = (égal), ≠ (différent), + (plus), Δ (changement).</li>
+                                <li><strong>Fin de mots :</strong> -° (tion, comme dans forma°), -mt (ment, comme dans rapidemt).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div id="tech-methodes" class="tab-panel">
+                        <h3 class="text-lg font-semibold text-slate-200">La Méthode Cornell : La Rolls-Royce de la prise de notes</h3>
+                        <p class="text-slate-400 text-sm">Organisez votre page pour une révision et une synthèse ultra-efficaces.</p>
+                        <div class="cornell-layout mt-4">
+                            <div class="cornell-header cornell-section"><strong>Sujet & Date :</strong> (ex: Réunion projet Alpha - 28/09/2025)</div>
+                            <div class="cornell-cues cornell-section"><strong>Idées Clés / Questions :</strong><br><em>(Mots-clés, questions qui viennent à l'esprit)</em><br>- Budget final ?<br>- Proch. étapes<br>- Risque principal</div>
+                            <div class="cornell-notes cornell-section"><strong>Notes Principales :</strong><br><em>(Votre prise de notes brute pendant la réunion)</em><br>- Dg confirme budget 50k€. OK.<br>- Pierre → faire maquette V2 pour vendredi.<br>- Claire s'occupe du client Durand.<br>- Attention, risque retard livraison fournisseur X. A suivre.</div>
+                            <div class="cornell-summary cornell-section"><strong>Résumé (à faire après) :</strong><br><em>(2-3 phrases qui synthétisent tout)</em><br>Le budget de 50k€ est validé. Les actions immédiates sont la maquette V2 (Pierre) et le suivi client (Claire). Le point de vigilance est le fournisseur X.</div>
+                        </div>
+                    </div>
+                     <div id="tech-atelier" class="tab-panel">
+                        <h3 class="text-lg font-semibold text-slate-200">Atelier de synthèse rapide</h3>
+                        <p class="text-slate-400 text-sm">Lisez le texte ci-dessous et prenez des notes synthétiques dans le cadre prévu, en utilisant des abréviations.</p>
+                        <div class="rule-box border-orange">
+                            <h4 class="font-semibold">Texte original :</h4>
+                            <p class="text-sm italic text-slate-300">"Pendant toute l'année, la production a été particulièrement soutenue. L'entreprise n'avait jamais connu une telle croissance auparavant. En moyenne, nous produisions environ 20 000 articles par an depuis 2010, mais pour l'année 2024, ce sont 32 000 articles qui sont sortis de nos usines, et il est important de noter qu'un tiers de cette production était destiné à l'exportation."</p>
+                        </div>
+                        <textarea id="atelier-synthese" class="atelier-input mt-4" placeholder="Votre prise de notes ici..."></textarea>
+                        <button class="action-button mt-4 bg-orange-500 hover:bg-orange-400" onclick="checkSynthese()">Voir un exemple de correction</button>
+                        <div id="synthese-feedback" class="quiz-feedback mt-2"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 3: L'exploitation -->
+            <div class="infographic-card">
+                 <div class="infographic-header" onclick="toggleSection(this)">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-3xl">💡</div>
+                        <h2 class="text-xl font-semibold text-yellow-400">Phase 3 : L'Exploitation Intelligente</h2>
+                    </div>
+                    <svg class="icon w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                 <div class="infographic-content">
+                     <div class="mt-4 space-x-2">
+                        <button class="interactive-tab active" style="background-color: var(--jaune); border-color: var(--jaune);" onclick="showPanel(event, 'exploit-def')">Transformer ses notes</button>
+                        <button class="interactive-tab" onclick="showPanel(event, 'exploit-quiz')">Test final</button>
+                    </div>
+                    <div id="exploit-def" class="tab-panel active">
+                         <p class="text-slate-300">Des notes brutes ne sont que la moitié du travail. Le vrai pouvoir vient de leur relecture et de leur transformation.</p>
+                        <div class="rule-box border-yellow">
+                            <h3 class="rule-title text-yellow-300">Le processus post-réunion</h3>
+                            <ol class="list-decimal list-inside text-slate-300 space-y-2">
+                                <li><strong>Relire et corriger À CHAUD :</strong> Idéalement dans les 24h. Votre mémoire est encore fraîche. Complétez, clarifiez les abréviations, corrigez ce qui est illisible.</li>
+                                <li><strong>Synthétiser :</strong> C'est l'étape du résumé de la méthode Cornell. Dégagez les 3 à 5 points les plus importants. Quelle est la conclusion principale ?</li>
+                                <li><strong>Identifier les actions :</strong> Listez clairement les tâches à faire (pour vous ou pour d'autres), avec des deadlines et des responsables. C'est la partie la plus importante pour l'efficacité professionnelle.</li>
+                                <li><strong>Archiver :</strong> Classez vos notes (numérique ou papier) pour pouvoir les retrouver facilement. Un bon système de nommage est crucial (ex: "2025-09-28_RéunionProjetAlpha_Notes.pdf").</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div id="exploit-quiz" class="tab-panel">
+                        <div class="quiz-question">
+                            <p>1. Idéalement, quand faut-il retravailler ses notes ?</p>
+                            <div class="quiz-options">
+                                <label><input type="radio" name="q1-exploit" value="a"> Le plus vite possible, dans les 24h.</label>
+                                <label><input type="radio" name="q1-exploit" value="b"> Juste avant la prochaine réunion sur le même sujet.</label>
+                            </div><div class="quiz-feedback"></div>
+                        </div>
+                        <div class="quiz-question">
+                            <p>2. L'étape la plus orientée "action" après une prise de note est :</p>
+                            <div class="quiz-options">
+                                <label><input type="radio" name="q2-exploit" value="a"> La relecture pour corriger les fautes.</label>
+                                <label><input type="radio" name="q2-exploit" value="b"> L'identification claire des tâches à accomplir.</label>
+                            </div><div class="quiz-feedback"></div>
+                        </div>
+                        <button class="action-button bg-yellow-600 hover:bg-yellow-500" onclick="checkQuiz(this, [{'name': 'q1-exploit', 'answer': 'a'},{'name': 'q2-exploit', 'answer': 'b'}])">Vérifier</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <footer class="text-center mt-16">
+            <p class="text-slate-400">Mathilde Martine PAISLEY - 🔥Énervyx🔥</p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleSection(headerElement) {
+            const content = headerElement.nextElementSibling;
+            const icon = headerElement.querySelector('.icon');
+            const isOpen = content.style.maxHeight;
+            document.querySelectorAll('.infographic-content').forEach(item => {
+                item.style.maxHeight = null;
+                item.classList.remove('open');
+                item.previousElementSibling.querySelector('.icon').classList.remove('open');
+            });
+            if (!isOpen) {
+                content.style.maxHeight = content.scrollHeight + "px";
+                content.classList.add('open');
+                icon.classList.add('open');
+            }
+        }
+
+        function showPanel(event, panelId) {
+            const button = event.currentTarget;
+            const cardContent = button.closest('.infographic-content');
+            cardContent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            cardContent.querySelectorAll('.interactive-tab').forEach(b => {
+                b.classList.remove('active');
+                b.style.backgroundColor = 'var(--bleu-moyen)';
+                b.style.borderColor = 'var(--bleu-moyen)';
+            });
+            document.getElementById(panelId).classList.add('active');
+            button.classList.add('active');
+            const activeColor = {
+                'prep': 'var(--bleu-clair)', 'tech': 'var(--orange)', 'exploit': 'var(--jaune)'
+            }[panelId.split('-')[0]];
+            button.style.backgroundColor = activeColor;
+            button.style.borderColor = activeColor;
+
+            const content = button.closest('.infographic-content');
+            if(content.style.maxHeight) {
+                 content.style.maxHeight = content.scrollHeight + "px";
+            }
+        }
+        
+        function checkSynthese() {
+            const feedback = document.getElementById('synthese-feedback');
+            feedback.innerHTML = `<strong>Exemple de correction :</strong><br>
+            Prod° soutenue tte l'année. Croissce record.<br>
+            - Moy (depuis 2010) = ~20k art/an<br>
+            - 2024 = 32k art. → Δ important<br>
+            - Dont 1/3 export.`;
+            feedback.className = 'quiz-feedback feedback-correct';
+        }
+
+        function checkQuiz(button, questions) {
+            questions.forEach(q => {
+                const radios = document.getElementsByName(q.name);
+                const feedbackDiv = radios[0].closest('.quiz-question').querySelector('.quiz-feedback');
+                let selectedValue = null;
+                for (const radio of radios) {
+                    if (radio.checked) { selectedValue = radio.value; break; }
+                }
+                
+                if (!selectedValue) {
+                     feedbackDiv.textContent = 'Veuillez sélectionner une réponse.';
+                     feedbackDiv.className = 'quiz-feedback feedback-incorrect';
+                     return;
+                }
+
+                if (selectedValue === q.answer) {
+                    feedbackDiv.textContent = 'Correct ! ✨ Très bien !';
+                    feedbackDiv.className = 'quiz-feedback feedback-correct';
+                } else {
+                    feedbackDiv.textContent = 'Incorrect. Relisez bien le concept, vous allez y arriver !';
+                    feedbackDiv.className = 'quiz-feedback feedback-incorrect';
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
